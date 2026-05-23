@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Santiago · Asistente Administrativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  /* ── TOKENS ─────────────────────────────── */
+  :root{
+    --navy:    #0f2040;
+    --blue:    #1d4ed8;
+    --sky:     #3b82f6;
+    --ice:     #eff6ff;
+    --slate:   #475569;
+    --mist:    #f1f5f9;
+    --line:    #e2e8f0;
+    --white:   #ffffff;
+    --gold:    #f59e0b;
+    --r:       14px;
+    --r-sm:    8px;
+    --shadow:  0 2px 20px rgba(15,32,64,.08);
+    --shadow-md:0 8px 32px rgba(15,32,64,.13);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    background:#f8fafc;
+    color:#1e293b;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── CURSOR DOT ─────────────────────────── */
+  .cursor{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--sky);position:fixed;
+    pointer-events:none;z-index:9999;
+    transition:transform .15s ease,opacity .3s;
+    mix-blend-mode:multiply;
+  }
+  .cursor-ring{
+    width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--sky);position:fixed;
+    pointer-events:none;z-index:9998;
+    transition:left .08s ease,top .08s ease,width .2s,height .2s;
+    opacity:.5;
+  }
+
+  /* ── NAV ────────────────────────────────── */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(255,255,255,.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:0 32px;
+    display:flex;align-items:center;justify-content:space-between;
+    height:60px;
+    transition:box-shadow .3s;
+  }
+  nav.scrolled{box-shadow:0 4px 24px rgba(15,32,64,.1)}
+  .nav-logo{
+    font-family:'Playfair Display',serif;
+    font-size:1.2rem;color:var(--navy);
+    letter-spacing:-.3px;
+  }
+  .nav-logo span{color:var(--sky)}
+  .nav-links{display:flex;gap:6px;}
+  .nav-links a{
+    font-size:.82rem;font-weight:500;
+    color:var(--slate);text-decoration:none;
+    padding:6px 12px;border-radius:999px;
+    transition:background .2s,color .2s;
+  }
+  .nav-links a:hover,.nav-links a.active{
+    background:var(--ice);color:var(--blue);
+  }
+
+  /* ── HERO ───────────────────────────────── */
+  .hero{
+    min-height:100vh;
+    display:grid;place-items:center;
+    padding:100px 24px 80px;
+    position:relative;overflow:hidden;
+    background:var(--white);
+  }
+  /* animated grid pattern */
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;
+    opacity:.5;
+    mask-image:radial-gradient(ellipse 70% 70% at 50% 40%,black 30%,transparent 100%);
+  }
+  .hero-blob{
+    position:absolute;width:600px;height:600px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(59,130,246,.12) 0%,transparent 70%);
+    top:-100px;right:-100px;
+    animation:float 8s ease-in-out infinite;
+  }
+  .hero-blob-2{
+    position:absolute;width:400px;height:400px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(29,78,216,.08) 0%,transparent 70%);
+    bottom:-80px;left:-80px;
+    animation:float 11s ease-in-out infinite reverse;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0) scale(1)}
+    50%{transform:translateY(-24px) scale(1.05)}
+  }
+
+  .hero-inner{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:64px;align-items:center;
+    max-width:1000px;width:100%;
+  }
+  .hero-text{opacity:0;transform:translateY(30px);animation:revealUp .8s ease .2s forwards}
+  .hero-visual{opacity:0;transform:translateY(30px);animation:revealUp .8s ease .4s forwards}
+  @keyframes revealUp{to{opacity:1;transform:translateY(0)}}
+
+  .hero-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ice);color:var(--blue);
+    border:1px solid rgba(59,130,246,.25);
+    border-radius:999px;padding:5px 14px;
+    font-size:.78rem;font-weight:600;
+    letter-spacing:.5px;text-transform:uppercase;
+    margin-bottom:20px;
+  }
+  .hero-tag::before{
+    content:'';width:7px;height:7px;border-radius:50%;
+    background:var(--sky);
+    animation:pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot{
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:.4;transform:scale(.7)}
+  }
+  .hero h1{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2.6rem,5vw,3.8rem);
+    line-height:1.1;color:var(--navy);
+    margin-bottom:18px;
+  }
+  .hero h1 em{color:var(--sky);font-style:italic}
+  .hero-sub{
+    font-size:1.05rem;color:var(--slate);
+    max-width:420px;margin-bottom:32px;
+  }
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 24px;border-radius:999px;
+    font-size:.9rem;font-weight:600;
+    text-decoration:none;cursor:pointer;
+    transition:transform .2s,box-shadow .2s,background .2s;
+    border:none;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{
+    background:var(--navy);color:var(--white);
+    box-shadow:0 4px 16px rgba(15,32,64,.25);
+  }
+  .btn-primary:hover{box-shadow:0 8px 24px rgba(15,32,64,.35)}
+  .btn-outline{
+    background:transparent;color:var(--navy);
+    border:1.5px solid var(--line);
+  }
+  .btn-outline:hover{background:var(--ice);border-color:var(--sky)}
+
+  /* Hero card */
+  .hero-card{
+    background:var(--white);border-radius:24px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-md);
+    padding:32px;
+    position:relative;
+  }
+  .hero-card::before{
+    content:'';position:absolute;
+    top:-1px;left:32px;right:32px;height:3px;
+    background:linear-gradient(90deg,var(--sky),var(--blue));
+    border-radius:0 0 4px 4px;
+  }
+  .card-avatar{
+    width:72px;height:72px;border-radius:50%;
+    background:linear-gradient(135deg,var(--sky),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-size:2rem;margin-bottom:16px;
+    box-shadow:0 6px 20px rgba(59,130,246,.3);
+  }
+  .card-name{
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;color:var(--navy);margin-bottom:4px;
+  }
+  .card-role{font-size:.85rem;color:var(--slate);margin-bottom:20px}
+  .card-stats{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:12px;margin-bottom:20px;
+  }
+  .stat-box{
+    background:var(--mist);border-radius:var(--r-sm);
+    padding:12px 14px;text-align:center;
+    border:1px solid var(--line);
+    transition:background .2s,border-color .2s;
+    cursor:default;
+  }
+  .stat-box:hover{background:var(--ice);border-color:rgba(59,130,246,.3)}
+  .stat-num{
+    font-family:'Playfair Display',serif;
+    font-size:1.8rem;font-weight:600;
+    color:var(--navy);line-height:1;
+  }
+  .stat-lbl{font-size:.72rem;color:var(--slate);margin-top:3px;font-weight:500}
+  .card-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{
+    font-size:.72rem;font-weight:600;
+    padding:4px 10px;border-radius:999px;
+    background:var(--ice);color:var(--blue);
+    border:1px solid rgba(59,130,246,.2);
+  }
+
+  /* ── MAIN CONTENT ───────────────────────── */
+  main{max-width:1000px;margin:0 auto;padding:80px 24px}
+
+  .section{margin-bottom:80px}
+  .section-header{
+    display:flex;align-items:center;gap:14px;
+    margin-bottom:40px;
+  }
+  .sec-num{
+    font-family:'Playfair Display',serif;
+    font-size:3rem;font-weight:400;
+    color:rgba(59,130,246,.15);
+    line-height:1;flex-shrink:0;
+  }
+  .sec-meta{}
+  .sec-label{
+    font-size:.72rem;font-weight:700;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--sky);margin-bottom:2px;
+  }
+  .sec-title{
+    font-family:'Playfair Display',serif;
+    font-size:1.9rem;color:var(--navy);line-height:1.2;
+  }
+
+  /* ── ABOUT ──────────────────────────────── */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .about-text{
+    background:var(--white);border-radius:var(--r);
+    border:1px solid var(--line);padding:36px;
+    grid-column:1/-1;
+    font-size:1.05rem;color:var(--slate);line-height:1.85;
+    position:relative;overflow:hidden;
+  }
+  .about-text::after{
+    content:'"';
+    position:absolute;bottom:-20px;right:20px;
+    font-family:'Playfair Display',serif;
+    font-size:10rem;color:var(--ice);
+    line-height:1;pointer-events:none;
+  }
+  .about-text strong{color:var(--navy);font-weight:600}
+  .value-card{
+    background:var(--white);border-radius:var(--r);
+    border:1px solid var(--line);padding:24px 28px;
+    display:flex;align-items:flex-start;gap:16px;
+    transition:transform .25s,box-shadow .25s;
+    cursor:default;
+  }
+  .value-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow-md);
+    border-color:rgba(59,130,246,.3);
+  }
+  .val-icon{
+    width:44px;height:44px;border-radius:12px;
+    background:var(--ice);display:flex;
+    align-items:center;justify-content:center;
+    font-size:1.3rem;flex-shrink:0;
+  }
+  .val-name{font-weight:600;color:var(--navy);margin-bottom:3px;font-size:.95rem}
+  .val-desc{font-size:.83rem;color:var(--slate);line-height:1.5}
+
+  /* ── FORMACIÓN ──────────────────────────── */
+  .edu-card{
+    background:var(--white);border-radius:var(--r);
+    border:1px solid var(--line);overflow:hidden;
+    margin-bottom:20px;
+    transition:box-shadow .25s;
+  }
+  .edu-card:hover{box-shadow:var(--shadow-md)}
+  .edu-top{
+    display:flex;align-items:center;gap:20px;
+    padding:28px 32px;
+  }
+  .edu-icon{
+    width:56px;height:56px;border-radius:16px;
+    background:linear-gradient(135deg,var(--ice),rgba(59,130,246,.2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;flex-shrink:0;
+    border:1px solid rgba(59,130,246,.2);
+  }
+  .edu-degree{font-weight:600;color:var(--navy);font-size:1.1rem;margin-bottom:2px}
+  .edu-inst{font-size:.85rem;color:var(--slate)}
+  .edu-period{
+    margin-left:auto;font-size:.78rem;font-weight:600;
+    color:var(--sky);background:var(--ice);
+    border:1px solid rgba(59,130,246,.2);
+    padding:4px 12px;border-radius:999px;
+    white-space:nowrap;
+  }
+  .edu-bottom{
+    border-top:1px solid var(--line);
+    padding:20px 32px;
+    background:var(--mist);
+  }
+  .prog-label{
+    display:flex;justify-content:space-between;
+    font-size:.8rem;font-weight:500;
+    color:var(--slate);margin-bottom:10px;
+  }
+  .prog-track{
+    height:8px;background:var(--line);
+    border-radius:999px;overflow:hidden;
+    margin-bottom:16px;
+  }
+  .prog-fill{
+    height:100%;width:0;
+    background:linear-gradient(90deg,var(--sky),var(--blue));
+    border-radius:999px;
+    transition:width 1.2s cubic-bezier(.2,.8,.3,1) .3s;
+  }
+  .sem-pills{display:flex;gap:8px;flex-wrap:wrap}
+  .sem-pill{
+    font-size:.75rem;font-weight:600;
+    padding:5px 12px;border-radius:999px;
+    display:flex;align-items:center;gap:5px;
+  }
+  .sem-pill.done{background:var(--ice);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+  .sem-pill.active{background:#ecfdf5;color:#059669;border:1px solid rgba(5,150,105,.25)}
+  .sem-pill.next{background:var(--mist);color:var(--slate);border:1px solid var(--line)}
+  .sem-pill::before{
+    content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;
+  }
+  .sem-pill.done::before{background:var(--sky)}
+  .sem-pill.active::before{background:#10b981;animation:pulse-dot 1.5s infinite}
+  .sem-pill.next::before{background:var(--line)}
+
+  .materias-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+    gap:12px;margin-top:20px;
+  }
+  .materia{
+    background:var(--white);border:1px solid var(--line);
+    border-radius:var(--r-sm);padding:12px 14px;
+    font-size:.82rem;font-weight:500;color:var(--slate);
+    display:flex;align-items:center;gap:8px;
+    transition:border-color .2s,color .2s;
+    cursor:default;
+  }
+  .materia:hover{border-color:var(--sky);color:var(--navy)}
+  .materia-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--sky);flex-shrink:0;
+  }
+
+  /* ── HABILIDADES ────────────────────────── */
+  .skills-wrap{
+    display:grid;grid-template-columns:1fr 1fr;gap:28px;
+  }
+  .skill-group{
+    background:var(--white);border:1px solid var(--line);
+    border-radius:var(--r);padding:28px 32px;
+    transition:box-shadow .25s;
+  }
+  .skill-group:hover{box-shadow:var(--shadow-md)}
+  .sg-title{
+    font-weight:600;color:var(--navy);
+    margin-bottom:20px;display:flex;
+    align-items:center;gap:10px;font-size:.95rem;
+  }
+  .sg-icon{
+    width:34px;height:34px;border-radius:10px;
+    background:var(--ice);display:flex;
+    align-items:center;justify-content:center;
+    font-size:1rem;
+  }
+  .skill-item{margin-bottom:16px}
+  .skill-item:last-child{margin-bottom:0}
+  .skill-row{
+    display:flex;justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .skill-name{font-size:.85rem;font-weight:500;color:var(--slate)}
+  .skill-pct{font-size:.78rem;color:var(--sky);font-weight:600}
+  .bar-track{height:6px;background:var(--mist);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar-fill{
+    height:100%;width:0;
+    background:linear-gradient(90deg,var(--sky),var(--blue));
+    border-radius:999px;
+    transition:width 1.2s cubic-bezier(.2,.8,.3,1);
+  }
+  /* soft skills hexagons via css */
+  .soft-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .soft-chip{
+    background:var(--mist);border:1px solid var(--line);
+    border-radius:var(--r-sm);padding:12px 14px;
+    display:flex;align-items:center;gap:10px;
+    font-size:.82rem;font-weight:500;color:var(--slate);
+    transition:all .2s;cursor:default;
+  }
+  .soft-chip:hover{
+    background:var(--ice);border-color:rgba(59,130,246,.3);
+    color:var(--navy);
+  }
+  .soft-chip-icon{font-size:1.1rem}
+
+  /* ── CONTACTO ───────────────────────────── */
+  .contact-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:16px;
+  }
+  .contact-card{
+    background:var(--white);border:1px solid var(--line);
+    border-radius:var(--r);padding:24px;
+    text-align:center;
+    transition:transform .2s,box-shadow .2s,border-color .2s;
+    cursor:default;position:relative;overflow:hidden;
+  }
+  .contact-card::before{
+    content:'';position:absolute;
+    bottom:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--sky),var(--blue));
+    transform:scaleX(0);transform-origin:left;
+    transition:transform .3s ease;
+  }
+  .contact-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow-md);
+    border-color:rgba(59,130,246,.3);
+  }
+  .contact-card:hover::before{transform:scaleX(1)}
+  .cc-icon{
+    width:50px;height:50px;border-radius:14px;
+    background:var(--ice);display:flex;
+    align-items:center;justify-content:center;
+    font-size:1.3rem;margin:0 auto 12px;
+    border:1px solid rgba(59,130,246,.15);
+  }
+  .cc-label{
+    font-size:.7rem;font-weight:700;
+    letter-spacing:1px;text-transform:uppercase;
+    color:var(--sky);margin-bottom:5px;
+  }
+  .cc-value{font-size:.88rem;font-weight:600;color:var(--navy)}
+
+  /* ── FOOTER ─────────────────────────────── */
+  footer{
+    background:var(--navy);color:rgba(255,255,255,.6);
+    text-align:center;padding:40px 24px;
+    font-size:.83rem;
+  }
+  footer .f-name{
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;color:#fff;
+    display:block;margin-bottom:6px;
+  }
+  footer .f-line{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:16px;font-size:.75rem;
+  }
+  footer .f-dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.3)}
+
+  /* ── SCROLL REVEAL ──────────────────────── */
+  .reveal{
+    opacity:0;transform:translateY(28px);
+    transition:opacity .7s ease,transform .7s ease;
+  }
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  /* ── RESPONSIVE ─────────────────────────── */
+  @media(max-width:760px){
+    .hero-inner{grid-template-columns:1fr;gap:32px;text-align:center}
+    .hero-ctas{justify-content:center}
+    .hero-sub{margin:0 auto 32px}
+    .hero-visual{order:-1}
+    .about-grid{grid-template-columns:1fr}
+    .skills-wrap{grid-template-columns:1fr}
+    nav .nav-links{gap:2px}
+    .nav-links a{padding:5px 8px;font-size:.75rem}
+    .edu-top{flex-wrap:wrap}
+    .edu-period{margin-left:0}
+    .soft-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:480px){
+    .card-stats{grid-template-columns:1fr 1fr}
+    .hero-card{padding:24px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor personalizado -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ──────────────────────────────── -->
+<nav id="nav">
+  <div class="nav-logo">S<span>.</span></div>
+  <div class="nav-links">
+    <a href="#sobre" class="nav-link">Perfil</a>
+    <a href="#formacion" class="nav-link">Formación</a>
+    <a href="#habilidades" class="nav-link">Habilidades</a>
+    <a href="#contacto" class="nav-link">Contacto</a>
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────── -->
+<section class="hero" id="inicio">
+  <div class="hero-grid"></div>
+  <div class="hero-blob"></div>
+  <div class="hero-blob-2"></div>
+
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">Disponible para prácticas</div>
+      <h1>Hola, soy<br/><em>Santiago</em></h1>
+      <p class="hero-sub">
+        Estudiante de Asistente Administrativo con sólida formación en gestión documental,
+        comunicación empresarial y herramientas de oficina.
+      </p>
+
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="card-avatar">🧑‍💼</div>
+        <div class="card-name">Santiago</div>
+        <div class="card-role">Asistente Administrativo en Formación</div>
+        <div class="card-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="counter-sem">0</div>
+            <div class="stat-lbl">Semestres completados</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="counter-mat">0</div>
+            <div class="stat-lbl">Materias cursadas</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag">Gestión documental</span>
+          <span class="tag">Office Suite</span>
+          <span class="tag">Organización</span>
+          <span class="tag">Comunicación</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAIN ───────────────────────────────── -->
+<main>
+
+  <!-- SOBRE MÍ -->
+  <section class="section reveal" id="sobre">
+    <div class="section-header">
+      <div class="sec-num">01</div>
+      <div class="sec-meta">
+        <div class="sec-label">Sobre mí</div>
+        <div class="sec-title">Perfil Profesional</div>
+      </div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        Soy <strong>Santiago</strong>, un estudiante comprometido del programa de
+        <strong>Asistente Administrativo</strong>, con dos semestres de formación sólida que me han
+        permitido desarrollar competencias clave en gestión organizacional, manejo de documentos y
+        comunicación empresarial. Me caracterizo por mi <strong>disciplina, atención al detalle</strong>
+        y disposición permanente para aprender, adaptarme y generar valor en entornos de trabajo
+        dinámicos. Estoy en búsqueda activa de oportunidades de práctica donde pueda aportar con
+        responsabilidad y seguir creciendo profesionalmente.
+      </div>
+      <div class="value-card">
+        <div class="val-icon">🎯</div>
+        <div>
+          <div class="val-name">Orientado a resultados</div>
+          <div class="val-desc">Trabajo con enfoque en cumplir objetivos dentro de los plazos establecidos</div>
+        </div>
+      </div>
+      <div class="value-card">
+        <div class="val-icon">🔍</div>
+        <div>
+          <div class="val-name">Atención al detalle</div>
+          <div class="val-desc">Revisión cuidadosa de documentos, datos y procesos para evitar errores</div>
+        </div>
+      </div>
+      <div class="value-card">
+        <div class="val-icon">📈</div>
+        <div>
+          <div class="val-name">Aprendizaje continuo</div>
+          <div class="val-desc">Mentalidad de mejora constante y disposición para adquirir nuevas habilidades</div>
+        </div>
+      </div>
+      <div class="value-card">
+        <div class="val-icon">🤝</div>
+        <div>
+          <div class="val-name">Trabajo en equipo</div>
+          <div class="val-desc">Comunicación efectiva y colaboración activa con compañeros y superiores</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMACIÓN -->
+  <section class="section reveal" id="formacion">
+    <div class="section-header">
+      <div class="sec-num">02</div>
+      <div class="sec-meta">
+        <div class="sec-label">Educación</div>
+        <div class="sec-title">Formación Académica</div>
+      </div>
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-top">
+        <div class="edu-icon">🎓</div>
+        <div>
+          <!-- CAMBIA el nombre de tu institución aquí -->
+          <div class="edu-degree">Técnico en Asistente Administrativo</div>
+          <div class="edu-inst">Institución Educativa · Programa Técnico</div>
+        </div>
+        <div class="edu-period">2024 – Actualidad</div>
+      </div>
+      <div class="edu-bottom">
+        <div class="prog-label">
+          <span>Progreso del programa</span>
+          <span>2 de 3 semestres · 67%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" data-width="67" id="progFill"></div>
+        </div>
+        <div class="sem-pills">
+          <span class="sem-pill done">✓ Semestre I</span>
+          <span class="sem-pill done">✓ Semestre II</span>
+          <span class="sem-pill active">→ Semestre III (en curso)</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div style="font-size:.82rem;font-weight:600;color:var(--slate);margin-bottom:14px;letter-spacing:.5px;text-transform:uppercase">
+        Materias cursadas y en curso
+      </div>
+      <div class="materias-grid" id="materias-grid">
+        <!-- generadas por JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- HABILIDADES -->
+  <section class="section reveal" id="habilidades">
+    <div class="section-header">
+      <div class="sec-num">03</div>
+      <div class="sec-meta">
+        <div class="sec-label">Competencias</div>
+        <div class="sec-title">Habilidades y Herramientas</div>
+      </div>
+    </div>
+    <div class="skills-wrap">
+      <div class="skill-group">
+        <div class="sg-title">
+          <div class="sg-icon">💻</div>
+          Herramientas técnicas
+        </div>
+        <div id="tech-skills"></div>
+      </div>
+      <div class="skill-group">
+        <div class="sg-title">
+          <div class="sg-icon">🧠</div>
+          Habilidades blandas
+        </div>
+        <div class="soft-grid" id="soft-skills"></div>
+      </div>
+      <div class="skill-group" style="grid-column:1/-1">
+        <div class="sg-title">
+          <div class="sg-icon">📋</div>
+          Competencias administrativas
+        </div>
+        <div id="admin-skills" style="display:grid;grid-template-columns:1fr 1fr;gap:16px 32px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="section reveal" id="contacto">
+    <div class="section-header">
+      <div class="sec-num">04</div>
+      <div class="sec-meta">
+        <div class="sec-label">Contáctame</div>
+        <div class="sec-title">Información de Contacto</div>
+      </div>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="cc-icon">📧</div>
+        <div class="cc-label">Correo electrónico</div>
+        <div class="cc-value" style="font-size:.75rem;word-break:break-all">santiagocadavidvilla243@gmail.com</div>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon">📱</div>
+        <div class="cc-label">Teléfono / WhatsApp</div>
+        <!-- CAMBIA TU NÚMERO AQUÍ -->
+        <div class="cc-value">+57 300 414 9721</div>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon">📍</div>
+        <div class="cc-label">Ubicación</div>
+        <!-- CAMBIA TU CIUDAD AQUÍ -->
+        <div class="cc-value">Santa Marta, Colombia</div>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon">💼</div>
+        <div class="cc-label">Disponibilidad</div>
+        <div class="cc-value">Prácticas · Pasantías</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── FOOTER ────────────────────────────── -->
+<footer>
+  <span class="f-name">Santiago</span>
+  <div>Asistente Administrativo en Formación</div>
+  <div class="f-line">
+    <span>© 2025</span>
+    <span class="f-dot"></span>
+    <span>Diseñado con dedicación</span>
+    <span class="f-dot"></span>
+    <span>Abierto a prácticas profesionales</span>
+  </div>
+</footer>
+
+<script>
+/* ── CURSOR ──────────────────────────── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx-5+'px';
+  cursor.style.top=my-5+'px';
+});
+(function ani(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx-19+'px';
+  ring.style.top=ry-19+'px';
+  requestAnimationFrame(ani);
+})();
+document.querySelectorAll('a,button,.contact-card,.value-card,.stat-box,.soft-chip,.materia').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2.5)'; ring.style.width='60px'; ring.style.height='60px'});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='scale(1)'; ring.style.width='38px'; ring.style.height='38px'});
+});
+
+/* ── NAV SCROLL ──────────────────────── */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>20);
+  // active link
+  const secs=['inicio','sobre','formacion','habilidades','contacto'];
+  let cur='inicio';
+  secs.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&window.scrollY>=el.offsetTop-120) cur=id;
+  });
+  document.querySelectorAll('.nav-link').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('href')==='#'+cur);
+  });
+});
+
+/* ── COUNTERS ────────────────────────── */
+function animCount(el,to,dur){
+  let start=null;
+  function step(ts){
+    if(!start) start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    el.textContent=Math.round(p*to);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const obs1=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      animCount(document.getElementById('counter-sem'),2,900);
+      animCount(document.getElementById('counter-mat'),10,1100);
+      obs1.disconnect();
+    }
+  });
+},{threshold:.4});
+obs1.observe(document.querySelector('.hero-card'));
+
+/* ── SCROLL REVEAL ───────────────────── */
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+/* ── PROGRESS BAR ────────────────────── */
+const pfObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.getElementById('progFill').style.width='67%';
+      pfObs.disconnect();
+    }
+  });
+},{threshold:.3});
+const pf=document.getElementById('progFill');
+if(pf) pfObs.observe(pf);
+
+/* ── MATERIAS ────────────────────────── */
+const materias=[
+  'Fundamentos Administrativos','Gestión Documental','Comunicación Empresarial',
+  'Herramientas Ofimáticas','Archivo y Correspondencia','Atención al Cliente',
+  'Contabilidad Básica','Redacción Comercial','Relaciones Laborales','Ética Profesional'
+];
+const grid=document.getElementById('materias-grid');
+materias.forEach(m=>{
+  const d=document.createElement('div');
+  d.className='materia';
+  d.innerHTML=`<span class="materia-dot"></span>${m}`;
+  grid.appendChild(d);
+});
+
+/* ── TECH SKILLS ─────────────────────── */
+const techSkills=[
+  {name:'Microsoft Word',pct:75},
+  {name:'Microsoft Excel',pct:65},
+  {name:'PowerPoint',pct:70},
+  {name:'Correo electrónico profesional',pct:85},
+  {name:'Google Workspace',pct:60},
+];
+const techCont=document.getElementById('tech-skills');
+techSkills.forEach(s=>{
+  const div=document.createElement('div');
+  div.className='skill-item';
+  div.innerHTML=`
+    <div class="skill-row">
+      <span class="skill-name">${s.name}</span>
+      <span class="skill-pct">${s.pct}%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" data-w="${s.pct}"></div>
+    </div>`;
+  techCont.appendChild(div);
+});
+
+/* ── SOFT SKILLS ─────────────────────── */
+const softSkills=[
+  {icon:'🗂️',name:'Organización'},
+  {icon:'🕐',name:'Puntualidad'},
+  {icon:'🤝',name:'Trabajo en equipo'},
+  {icon:'💬',name:'Comunicación oral'},
+  {icon:'🧩',name:'Resolución de problemas'},
+  {icon:'📚',name:'Aprendizaje rápido'},
+];
+const softCont=document.getElementById('soft-skills');
+softSkills.forEach(s=>{
+  const div=document.createElement('div');
+  div.className='soft-chip';
+  div.innerHTML=`<span class="soft-chip-icon">${s.icon}</span>${s.name}`;
+  softCont.appendChild(div);
+});
+
+/* ── ADMIN SKILLS ────────────────────── */
+const adminSkills=[
+  {icon:'📁',name:'Gestión documental',pct:80},
+  {icon:'✉️',name:'Redacción de informes',pct:70},
+  {icon:'📆',name:'Manejo de agenda',pct:75},
+  {icon:'🏢',name:'Apoyo en procesos de oficina',pct:72},
+  {icon:'🔒',name:'Manejo confidencial de info',pct:85},
+  {icon:'📊',name:'Control de inventario básico',pct:60},
+];
+const adminCont=document.getElementById('admin-skills');
+adminSkills.forEach(s=>{
+  const div=document.createElement('div');
+  div.className='skill-item';
+  div.innerHTML=`
+    <div class="skill-row">
+      <span class="skill-name">${s.icon} ${s.name}</span>
+      <span class="skill-pct">${s.pct}%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" data-w="${s.pct}"></div>
+    </div>`;
+  adminCont.appendChild(div);
+});
+
+/* ── ANIMATE BARS ON SCROLL ──────────── */
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.bar-fill').forEach((b,i)=>{
+        setTimeout(()=>{ b.style.width=b.dataset.w+'%'; },i*80);
+      });
+    }
+  });
+},{threshold:.2});
+document.querySelectorAll('.skill-group').forEach(g=>barObs.observe(g));
+</script>
+</body>
+</html>
